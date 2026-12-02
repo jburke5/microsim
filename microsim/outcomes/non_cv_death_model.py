@@ -1,6 +1,7 @@
 from microsim.regression_models.logistic_risk_factor_model import LogisticRiskFactorModel
 from microsim.common.data_loader import load_model_spec
 from microsim.regression_models.regression_model import RegressionModel
+from microsim.outcomes import epilepsy_model
 from microsim.outcomes.outcome import Outcome, OutcomeType
 from microsim.risk_factors.modality import Modality
 
@@ -18,7 +19,6 @@ class NonCVDeathModel(LogisticRiskFactorModel):
         super().__init__(RegressionModel(**modelSpec), False)
         self.wmhSpecific = wmhSpecific
         self._riskScaling = riskScaling
-        self._loe_death_hr = 2.43  # reference: epilepsy_model.py
 
     def estimate_next_risk(self, person):
         return super().estimate_next_risk(person) * self._riskScaling
@@ -81,6 +81,6 @@ class NonCVDeathModel(LogisticRiskFactorModel):
         lp = super().estimate_linear_predictor(person) + self.get_scd_term(
             person
         )  # nhanes model + adjustment for kaiser population
-        if person.has_late_onset_epilepsy():
-            lp += np.log(self._loe_death_hr)
+        if epilepsy_model.late_onset_epilepsy_adjusted(person):
+            lp += np.log(epilepsy_model.NON_STROKE_VASCULAR_DEATH_HR)
         return lp
