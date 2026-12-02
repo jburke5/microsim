@@ -2,6 +2,7 @@ from microsim.outcomes.ascvd_outcome_model import ASCVDOutcomeModel
 from microsim.regression_models.regression_model import RegressionModel
 from microsim.outcomes.outcome import Outcome, OutcomeType
 from microsim.outcomes.outcome_prevalence_base import OutcomePrevalenceBase
+from microsim.outcomes import epilepsy_model
 from microsim.risk_factors.gender import NHANESGender
 from microsim.treatment_strategies.treatment_strategies import TreatmentStrategiesType
 
@@ -54,6 +55,9 @@ class CVModelBase(ASCVDOutcomeModel):
 
         cvRisk = cvRisk * self._riskScaling
 
+        if epilepsy_model.late_onset_epilepsy_adjusted(person):
+            cvRisk = cvRisk * self.get_late_onset_epilepsy_cv_multiplier(person)
+
         if (person._mi) | (person._stroke):
             cvRisk = cvRisk * self._secondary_prevention_multiplier
 
@@ -78,6 +82,9 @@ class CVModelBase(ASCVDOutcomeModel):
             cvRisk = cvRisk * 0.75 if wmd25MedsAdded > 0 else cvRisk
 
         return cvRisk
+
+    def get_late_onset_epilepsy_cv_multiplier(self, person):
+        return (epilepsy_model.STROKE_HR + epilepsy_model.MI_HR) / 2
 
     def generate_next_outcome(self, person):
         # for now assume it is not a fatal event, and update later at the stroke or mi outcomes
