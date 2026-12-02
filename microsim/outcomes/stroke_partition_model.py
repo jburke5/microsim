@@ -65,6 +65,7 @@ class StrokePartitionModel(LinearRiskFactorModel):
         return interceptChange
 
     def get_next_stroke_probability(self, person):
+        # Q: I am not sure why it was set to 0 at the beginning
         strokeProbability = 0
         strokeProbability = scipySpecial.expit(
             super().estimate_next_risk(person) + self.get_intercept_change(person)
