@@ -1,4 +1,5 @@
 import numpy as np
+import os
 from microsim.risk_factors.race_ethnicity import RaceEthnicity
 from microsim.risk_factors.gender import NHANESGender
 from microsim.risk_factors.education import Education
@@ -15,13 +16,15 @@ comes from the paper “Bidirectional associations of LOE and MI or non-stroke v
 
 The adjusted HR for non-stroke vascular death (after LOE) was 2.43 (95% CI 2.02-2.91). This HR was adjusted for age, sex, race/ethnicity, education, marital status, hypertension, diabetes, hyperlipidemia, smoking, and BMI.
 """
-LATE_ONSET_EPILEPSY_ADJUSTED = False
 STROKE_HR = 1.66
 MI_HR = 1.60
 NON_STROKE_VASCULAR_DEATH_HR = 2.43
 
+def set_late_onset_epilepsy_adjusted(on=False):
+    os.environ["LOE_ADJUSTED"] = "1" if on else "0"
+
 def late_onset_epilepsy_adjusted(person):
-    return LATE_ONSET_EPILEPSY_ADJUSTED and person.has_late_onset_epilepsy()
+    return os.environ.get("LOE_ADJUSTED") == "1" and person.has_late_onset_epilepsy()
 
 
 class EpilepsyPrevalenceModel(OutcomePrevalenceBase):
